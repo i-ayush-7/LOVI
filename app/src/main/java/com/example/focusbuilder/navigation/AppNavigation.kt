@@ -45,16 +45,16 @@ fun AppNavigation() {
                     navController.navigate("game_intro_whats_missing")
                 },
                 onNavigateToRuleSwitchSort = {
-                    if (isProUnlocked) navController.navigate("game_intro_rule_switch") else navController.navigate("parent_gate")
+                    if (isProUnlocked) navController.navigate("game_intro_rule_switch") else navController.navigate("parent_gate/paywall")
                 },
                 onNavigateToFindSignal = {
-                    if (isProUnlocked) navController.navigate("game_intro_find_signal") else navController.navigate("parent_gate")
+                    if (isProUnlocked) navController.navigate("game_intro_find_signal") else navController.navigate("parent_gate/paywall")
                 },
                 onNavigateToWatchFirefly = {
-                    if (isProUnlocked) navController.navigate("game_intro_watch_firefly") else navController.navigate("parent_gate")
+                    if (isProUnlocked) navController.navigate("game_intro_watch_firefly") else navController.navigate("parent_gate/paywall")
                 },
                 onNavigateToParentDashboard = {
-                    navController.navigate("parent_dashboard")
+                    navController.navigate("parent_gate/parent_dashboard")
                 }
             )
         }
@@ -171,11 +171,14 @@ fun AppNavigation() {
                 navController.popBackStack()
             })
         }
-        composable("parent_gate") {
+        // Grown-up check in front of parent-only areas (purchases, dashboard, external links).
+        composable("parent_gate/{next}") { entry ->
+            val next = entry.arguments?.getString("next")
+                ?.takeIf { it == "paywall" || it == "parent_dashboard" } ?: "paywall"
             com.example.focusbuilder.ui.ParentGateScreen(
                 onPassed = {
-                    navController.navigate("paywall") {
-                        popUpTo("parent_gate") { inclusive = true }
+                    navController.navigate(next) {
+                        popUpTo("parent_gate/{next}") { inclusive = true }
                     }
                 },
                 onCancel = {

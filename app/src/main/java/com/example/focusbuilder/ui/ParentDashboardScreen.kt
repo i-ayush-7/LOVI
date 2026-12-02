@@ -81,6 +81,13 @@ fun ParentDashboardScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.5f)
             )
+            val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
+            androidx.compose.material3.TextButton(
+                onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
+                contentPadding = PaddingValues(0.dp)
+            ) {
+                Text(text = "Privacy policy", style = MaterialTheme.typography.bodyMedium)
+            }
             Spacer(modifier = Modifier.height(16.dp))
         }
 

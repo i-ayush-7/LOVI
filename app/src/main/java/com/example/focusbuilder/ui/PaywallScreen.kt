@@ -5,6 +5,7 @@ import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -39,6 +40,8 @@ fun PaywallScreen(
     val offeringsError by RevenueCatManager.offeringsError.collectAsState()
 
     var selectedPackage by remember { mutableStateOf<Package?>(null) }
+    var showCodeDialog by remember { mutableStateOf(false) }
+    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
 
     LaunchedEffect(isProUnlocked) {
         if (isProUnlocked) {
@@ -60,6 +63,7 @@ fun PaywallScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .verticalScroll(androidx.compose.foundation.rememberScrollState())
                 .padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
@@ -274,6 +278,64 @@ fun PaywallScreen(
                         .padding(8.dp)
                 )
             }
+
+            // Always available, even if offers fail to load.
+            Spacer(modifier = Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                if (RevenueCatManager.isReviewCodeEnabled) {
+                    Text(
+                        text = "Have a code?",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Color.Gray,
+                        modifier = Modifier
+                            .clickable { showCodeDialog = true }
+                            .padding(8.dp)
+                    )
+                    Text("·", color = Color.Gray)
+                }
+                Text(
+                    text = "Privacy policy",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color.Gray,
+                    modifier = Modifier
+                        .clickable { uriHandler.openUri(PRIVACY_POLICY_URL) }
+                        .padding(8.dp)
+                )
+            }
         }
     }
+
+    if (showCodeDialog) {
+        var code by remember { mutableStateOf("") }
+        var wrong by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { showCodeDialog = false },
+            title = { Text("Enter code") },
+            text = {
+                OutlinedTextField(
+                    value = code,
+                    onValueChange = { code = it.take(32); wrong = false },
+                    singleLine = true,
+                    isError = wrong,
+                    supportingText = if (wrong) { { Text("That code isn't valid.") } } else null
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (RevenueCatManager.redeemReviewCode(context, code)) {
+                        showCodeDialog = false
+                        Toast.makeText(context, "Lovi Plus unlocked", Toast.LENGTH_SHORT).show()
+                    } else {
+                        wrong = true
+                    }
+                }) { Text("Unlock") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCodeDialog = false }) { Text("Cancel") }
+            }
+        )
+    }
 }
+
+/** Public privacy policy (also linked from the Play Store listing). */
+const val PRIVACY_POLICY_URL = "https://i-ayush-7.github.io/LOVI/privacy-policy.html"
