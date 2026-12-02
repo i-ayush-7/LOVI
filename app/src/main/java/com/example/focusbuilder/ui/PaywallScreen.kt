@@ -122,7 +122,8 @@ fun PaywallScreen(
 
             if (offeringsError != null && currentOffering == null) {
                 Text(
-                    text = "Failed to load offers:\n$offeringsError",
+                    // Technical details are logged by RevenueCatManager; show parents a plain message.
+                    text = "We couldn't load Lovi Plus right now.\nPlease check your internet connection and try again.",
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,

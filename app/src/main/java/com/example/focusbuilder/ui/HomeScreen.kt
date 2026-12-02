@@ -1,7 +1,6 @@
 package com.example.focusbuilder.ui
 
 import android.content.Context
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -42,9 +41,6 @@ fun HomeScreen(
     val greeting = if (childName.isNullOrBlank()) "Hi there!" else "Hi $childName!"
 
     Scaffold(
-        bottomBar = {
-            FloatingBottomBar()
-        },
         containerColor = Color(0xFFFDFBF7) // Soft cream background matching reference
     ) { paddingValues ->
         Column(
@@ -199,7 +195,7 @@ fun HomeScreen(
             Row(
                 modifier = Modifier
                     .horizontalScroll(rememberScrollState())
-                    .padding(bottom = 32.dp), // Extra padding for bottom bar
+                    .padding(bottom = 32.dp),
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 JourneyGameCard(1, "Sequence Repeat", com.example.focusbuilder.R.drawable.illust_frog, onNavigateToSequenceRepeat)
@@ -210,63 +206,6 @@ fun HomeScreen(
                 JourneyGameCard(6, "Rule Switch Sort", com.example.focusbuilder.R.drawable.illust_basket, onNavigateToRuleSwitchSort)
             }
         }
-    }
-}
-
-@Composable
-fun FloatingBottomBar() {
-    val context = LocalContext.current
-    Surface(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(24.dp)
-            .height(72.dp),
-        shape = CircleShape,
-        color = Color.White,
-        shadowElevation = 4.dp
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize(),
-            horizontalArrangement = Arrangement.SpaceEvenly,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            BottomNavItem(iconStr = "\uD83C\uDFE0", label = "Today", selected = true, onClick = {})
-            BottomNavItem(
-                iconStr = "\uD83C\uDF0D",
-                label = "World",
-                selected = false,
-                onClick = { Toast.makeText(context, "Coming Soon!", Toast.LENGTH_SHORT).show() }
-            )
-            BottomNavItem(
-                iconStr = "\uD83E\uDDED",
-                label = "Explore",
-                selected = false,
-                onClick = { Toast.makeText(context, "Coming Soon!", Toast.LENGTH_SHORT).show() }
-            )
-        }
-    }
-}
-
-@Composable
-fun BottomNavItem(
-    iconStr: String,
-    label: String,
-    selected: Boolean,
-    onClick: () -> Unit
-) {
-    val color = if (selected) Color(0xFF1E3A2F) else Color.Gray
-    val bgColor = if (selected) Color(0xFFE4F3E8) else Color.Transparent
-    Column(
-        modifier = Modifier
-            .clip(RoundedCornerShape(24.dp))
-            .clickable { onClick() }
-            .background(bgColor)
-            .padding(horizontal = 24.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(iconStr, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 2.dp))
-        Spacer(Modifier.height(2.dp))
-        Text(label, style = MaterialTheme.typography.labelSmall, color = color, fontWeight = FontWeight.SemiBold)
     }
 }
 

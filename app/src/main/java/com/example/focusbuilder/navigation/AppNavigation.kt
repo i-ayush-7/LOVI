@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.focusbuilder.ui.GameCompleteScreen
 import com.example.focusbuilder.ui.GameIntroScreen
 import com.example.focusbuilder.ui.HomeScreen
 import com.example.focusbuilder.ui.ParentDashboardScreen
@@ -46,13 +45,13 @@ fun AppNavigation() {
                     navController.navigate("game_intro_whats_missing")
                 },
                 onNavigateToRuleSwitchSort = {
-                    if (isProUnlocked) navController.navigate("game_intro_rule_switch") else navController.navigate("paywall")
+                    if (isProUnlocked) navController.navigate("game_intro_rule_switch") else navController.navigate("parent_gate")
                 },
                 onNavigateToFindSignal = {
-                    if (isProUnlocked) navController.navigate("game_intro_find_signal") else navController.navigate("paywall")
+                    if (isProUnlocked) navController.navigate("game_intro_find_signal") else navController.navigate("parent_gate")
                 },
                 onNavigateToWatchFirefly = {
-                    if (isProUnlocked) navController.navigate("game_intro_watch_firefly") else navController.navigate("paywall")
+                    if (isProUnlocked) navController.navigate("game_intro_watch_firefly") else navController.navigate("parent_gate")
                 },
                 onNavigateToParentDashboard = {
                     navController.navigate("parent_dashboard")
@@ -70,6 +69,7 @@ fun AppNavigation() {
             )
         }
         composable("whats_missing") {
+            TrackPlayTime()
             com.example.focusbuilder.ui.WhatsMissingScreen(
                 onNavigateHome = {
                     navController.popBackStack("home", inclusive = false)
@@ -97,6 +97,7 @@ fun AppNavigation() {
             )
         }
         composable("rule_switch_sort") {
+            TrackPlayTime()
             com.example.focusbuilder.ui.RuleSwitchSortScreen(
                 onNavigateHome = {
                     navController.popBackStack("home", inclusive = false)
@@ -114,6 +115,7 @@ fun AppNavigation() {
             )
         }
         composable("find_signal") {
+            TrackPlayTime()
             com.example.focusbuilder.ui.FindSignalScreen(
                 onNavigateHome = {
                     navController.popBackStack("home", inclusive = false)
@@ -131,6 +133,7 @@ fun AppNavigation() {
             )
         }
         composable("watch_firefly") {
+            TrackPlayTime()
             com.example.focusbuilder.ui.WatchFireflyScreen(
                 onNavigateHome = {
                     navController.popBackStack("home", inclusive = false)
@@ -148,6 +151,7 @@ fun AppNavigation() {
             )
         }
         composable("sequence_repeat") {
+            TrackPlayTime()
             com.example.focusbuilder.ui.SequenceRepeatScreen(
                 onNavigateHome = {
                     navController.popBackStack("home", inclusive = false)
@@ -155,15 +159,8 @@ fun AppNavigation() {
             )
         }
         composable("wait_for_it") {
+            TrackPlayTime()
             WaitForItScreen(
-                onNavigateHome = {
-                    navController.popBackStack("home", inclusive = false)
-                }
-            )
-        }
-        composable("game_complete") {
-            GameCompleteScreen(
-                statText = "Correct taps: 8",
                 onNavigateHome = {
                     navController.popBackStack("home", inclusive = false)
                 }
@@ -173,6 +170,18 @@ fun AppNavigation() {
             ParentDashboardScreen(onNavigateBack = {
                 navController.popBackStack()
             })
+        }
+        composable("parent_gate") {
+            com.example.focusbuilder.ui.ParentGateScreen(
+                onPassed = {
+                    navController.navigate("paywall") {
+                        popUpTo("parent_gate") { inclusive = true }
+                    }
+                },
+                onCancel = {
+                    navController.popBackStack()
+                }
+            )
         }
         composable("paywall") {
             com.example.focusbuilder.ui.PaywallScreen(
@@ -184,5 +193,14 @@ fun AppNavigation() {
                 }
             )
         }
+    }
+}
+
+/** Counts time spent inside a game screen (only while the app is in the foreground). */
+@Composable
+private fun TrackPlayTime() {
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        com.example.focusbuilder.data.ProgressStore.enterGame()
+        onDispose { com.example.focusbuilder.data.ProgressStore.exitGame() }
     }
 }
