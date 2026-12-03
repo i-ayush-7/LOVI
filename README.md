@@ -80,7 +80,7 @@ app/src/main/java/com/example/focusbuilder/
 * **Language:** Kotlin
 * **UI Framework:** Jetpack Compose (Material Design 3)
 * **Minimum SDK:** API 26 (Android 8.0)
-* **Target SDK:** API 34 (Android 14)
+* **Target SDK:** API 37
 * **In-App Billing:** RevenueCat SDK (Google Play Store mapping)
 * **State Management:** Kotlin Coroutines & StateFlow
 

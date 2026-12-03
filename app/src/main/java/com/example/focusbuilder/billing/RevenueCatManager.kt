@@ -27,7 +27,38 @@ object RevenueCatManager {
     private val _offeringsError = MutableStateFlow<String?>(null)
     val offeringsError: StateFlow<String?> = _offeringsError.asStateFlow()
 
+    // --- Reviewer unlock ---------------------------------------------------------
+    // Google Play reviewers can't make real purchases, so they get a code (entered in the
+    // private "Sign in details" form in Play Console) that unlocks Lovi Plus on one device.
+    // The code comes from local.properties (lovi.review.code), which is not committed.
+    private const val PREFS = "LoviPrefs"
+    private const val KEY_REVIEW_UNLOCKED = "review_unlocked"
+    private var reviewUnlocked = false
+    private var hasEntitlement = false
+
+    val isReviewCodeEnabled: Boolean
+        get() = BuildConfig.REVIEW_UNLOCK_CODE.isNotBlank()
+
+    /** Returns true and unlocks Lovi Plus on this device if [code] matches. */
+    fun redeemReviewCode(context: Context, code: String): Boolean {
+        if (!isReviewCodeEnabled) return false
+        if (!code.trim().equals(BuildConfig.REVIEW_UNLOCK_CODE, ignoreCase = true)) return false
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().putBoolean(KEY_REVIEW_UNLOCKED, true).apply()
+        reviewUnlocked = true
+        publishProStatus()
+        return true
+    }
+
+    private fun publishProStatus() {
+        _isLoviProUnlocked.value = DEMO_MODE_UNLOCK_ALL || reviewUnlocked || hasEntitlement
+    }
+
     fun init(context: Context) {
+        reviewUnlocked = isReviewCodeEnabled &&
+            context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_REVIEW_UNLOCKED, false)
+        publishProStatus()
+
         val apiKey = BuildConfig.REVENUECAT_API_KEY
         if (apiKey.isBlank()) {
             Log.e("RevenueCat", "RevenueCat API Key is missing. Check local.properties.")
@@ -64,7 +95,8 @@ object RevenueCatManager {
         if (!Purchases.isConfigured) return
         Purchases.sharedInstance.getCustomerInfo(object : ReceiveCustomerInfoCallback {
             override fun onReceived(customerInfo: CustomerInfo) {
-                _isLoviProUnlocked.value = DEMO_MODE_UNLOCK_ALL || customerInfo.entitlements["lovi_pro"]?.isActive == true
+                hasEntitlement = customerInfo.entitlements["lovi_pro"]?.isActive == true
+                publishProStatus()
             }
 
             override fun onError(error: PurchasesError) {

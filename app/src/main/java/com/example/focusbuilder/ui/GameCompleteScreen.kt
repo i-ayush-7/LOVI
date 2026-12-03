@@ -8,6 +8,8 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -19,6 +21,17 @@ fun GameCompleteScreen(
     statText: String = "Correct taps: 8",
     onNavigateHome: () -> Unit
 ) {
+    // Record the finished game once (rememberSaveable keeps it from double-counting on rotation).
+    var recorded by androidx.compose.runtime.saveable.rememberSaveable {
+        androidx.compose.runtime.mutableStateOf(false)
+    }
+    androidx.compose.runtime.LaunchedEffect(Unit) {
+        if (!recorded) {
+            com.example.focusbuilder.data.ProgressStore.recordGameFinished()
+            recorded = true
+        }
+    }
+
     Column(
         modifier = Modifier
             .fillMaxSize()

@@ -20,6 +20,9 @@ if (localPropertiesFile.exists()) {
     localProperties.load(FileInputStream(localPropertiesFile))
 }
 val revenueCatApiKey = localProperties.getProperty("revenuecat.api.key", "")
+// Code given to Google Play reviewers so they can open Lovi Plus without paying.
+// Keep it only in local.properties (not committed). Blank = feature off.
+val reviewUnlockCode = localProperties.getProperty("lovi.review.code", "")
 
 android {
     namespace = "com.example.focusbuilder"
@@ -29,14 +32,15 @@ android {
         applicationId = "com.shipaton.lovi.focusbuilder"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 3
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
             useSupportLibrary = true
         }
         buildConfigField("String", "REVENUECAT_API_KEY", "\"$revenueCatApiKey\"")
+        buildConfigField("String", "REVIEW_UNLOCK_CODE", "\"$reviewUnlockCode\"")
     }
 
 
